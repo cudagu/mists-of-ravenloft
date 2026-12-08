@@ -1302,6 +1302,120 @@
     }
     .md-view td:focus, .md-view th:focus { outline: 1px solid var(--brass); }
 
+    /* Inline Pasted & Inserted Images */
+    .md-view.img-drop-active {
+      outline: 2px dashed var(--brass);
+      outline-offset: 8px;
+      border-radius: var(--radius-md);
+      background: rgba(202, 165, 102, 0.04);
+    }
+    .note-img-wrap {
+      position: relative;
+      display: block;
+      margin: 1.15em 0;
+      width: fit-content;
+      max-width: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-sidebar);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+      user-select: none;
+    }
+    .note-img-wrap.size-sm { max-width: min(290px, 100%); }
+    .note-img-wrap.size-md { max-width: min(540px, 100%); }
+    .note-img-wrap.size-lg { max-width: 100%; width: 100%; }
+    .note-img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 76vh;
+      object-fit: contain;
+      cursor: zoom-in;
+      background: rgba(0, 0, 0, 0.18);
+    }
+    .note-img-loading {
+      min-width: 220px;
+      min-height: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-faint);
+      font-size: 12px;
+      padding: 18px;
+    }
+    .note-img-bar {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 4px;
+      border-radius: 6px;
+      background: rgba(16, 14, 18, 0.84);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 240, 222, 0.16);
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+    .note-img-wrap:hover .note-img-bar,
+    .note-img-wrap:focus-within .note-img-bar { opacity: 1; }
+    @media (max-width: 860px) {
+      .note-img-bar { opacity: 0.92; }
+    }
+    .note-img-btn {
+      height: 22px;
+      padding: 0 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      color: #d8cfc3;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background var(--transition), color var(--transition);
+    }
+    .note-img-btn:hover { background: rgba(255, 245, 232, 0.12); color: #fff; }
+    .note-img-btn.active { background: var(--brass-soft); color: var(--brass); }
+    .note-img-btn.danger:hover { background: var(--crimson-soft); color: #ff8e96; }
+
+    /* Image Lightbox Modal */
+    .lightbox-box {
+      position: relative;
+      max-width: 94vw;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .lightbox-img {
+      max-width: 92vw;
+      max-height: 85vh;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 240, 222, 0.18);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78);
+      object-fit: contain;
+      background: #0d0c0f;
+    }
+    .lightbox-close {
+      position: fixed;
+      top: 16px;
+      right: 18px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(18, 16, 21, 0.85);
+      border: 1px solid rgba(255, 240, 222, 0.22);
+      color: #f4ece1;
+      font-size: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lightbox-close:hover { border-color: var(--brass); color: var(--brass); }
+
     /* Wikilink Autocomplete */
     .wiki-suggest {
       position: fixed;
@@ -2405,6 +2519,10 @@
 
           <span class="fmt-div"></span>
 
+          <button class="fmt-btn" id="rte-btn-image" title="Insert Image (or Ctrl+V paste / drag &amp; drop)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 16-5-5-6 6-2-2-5 5"/></svg>
+          </button>
+          <input type="file" id="input-insert-image" accept="image/*" multiple style="display:none;" />
           <button class="fmt-btn" data-fmt="wikilink" title="Link Another Note (or type [[)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
           </button>
@@ -2633,7 +2751,7 @@
           </label>
         </div>
         <div style="text-align:center;font-size:11px;color:var(--ink-faint);padding-top:4px;">
-          UI v2.0 &middot; Firebase Realtime Vault (Offline-First + Version History)
+          UI v2.1 &middot; Firebase Realtime Vault (Offline-First + Version History + Images)
         </div>
       </div>
     </div>
@@ -2740,6 +2858,14 @@
           <button class="btn btn-primary" id="btn-confirm-multi-tabs" disabled>Close Selected</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Image Lightbox Modal -->
+  <div class="modal-backdrop centered" id="modal-lightbox">
+    <button class="lightbox-close" id="btn-close-lightbox" title="Close (Esc)">&times;</button>
+    <div class="lightbox-box">
+      <img class="lightbox-img" id="lightbox-img" src="" alt="" />
     </div>
   </div>
 
@@ -3076,6 +3202,7 @@
           historySelectedVersion = v;
           renderHistoryList(note);
           $('history-preview').innerHTML = renderMarkdown(v.content || '', note) || '<p style="color:var(--ink-faint);font-style:italic;">(Empty note)</p>';
+          hydrateNoteImages($('history-preview'), true);
           $('history-selected-meta').textContent = `${v.title} · ${new Date(v.savedAtMs).toLocaleString()}`;
           $('btn-restore-version').disabled = false;
         };
@@ -3322,6 +3449,151 @@
       return out;
     }
 
+    // Inline Image Cache, Compression & Cloud Storage Hooks (overridden by Firebase build)
+    const imageDataCache = new Map();
+    const imageFetchInFlight = new Map();
+
+    async function storeImageInCloud(dataUrl, width, height) {
+      if (!currentUser) return dataUrl;
+      const imgId = 'img-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+      imageDataCache.set(imgId, dataUrl);
+      updateConnectivitySyncPill(true);
+      try {
+        await setDoc(doc(db, 'users', currentUser.uid, 'images', imgId), {
+          id: imgId,
+          dataUrl: String(dataUrl),
+          width: Number(width) || 0,
+          height: Number(height) || 0,
+          createdAtMs: Date.now()
+        });
+      } catch (err) {
+        console.error('Firestore image save failed:', err);
+        showToast('Image saved locally; cloud sync will retry');
+      } finally {
+        updateConnectivitySyncPill(false);
+      }
+      return 'fbimg://' + imgId;
+    }
+
+    async function loadImageFromCloud(imgId) {
+      if (!imgId) return '';
+      if (imageDataCache.has(imgId)) return imageDataCache.get(imgId);
+      if (!currentUser) return '';
+      if (imageFetchInFlight.has(imgId)) return imageFetchInFlight.get(imgId);
+      const p = (async () => {
+        try {
+          const snap = await getDoc(doc(db, 'users', currentUser.uid, 'images', imgId));
+          const url = snap.exists() ? (snap.data().dataUrl || '') : '';
+          if (url) imageDataCache.set(imgId, url);
+          return url;
+        } finally {
+          imageFetchInFlight.delete(imgId);
+        }
+      })();
+      imageFetchInFlight.set(imgId, p);
+      return p;
+    }
+
+    function parseImageAltSize(altRaw) {
+      const cleaned = String(altRaw || '').trim();
+      const m = cleaned.match(/^(.*?)\|(sm|md|lg)$/i);
+      if (m) return { alt: m[1].trim() || 'image', size: m[2].toLowerCase() };
+      return { alt: cleaned || 'image', size: 'md' };
+    }
+
+    function buildImageFigureHtml(altRaw, src) {
+      const { alt, size } = parseImageAltSize(altRaw);
+      const safeAlt = escHtml(alt);
+      const safeSrc = escHtml(src);
+      let imgTag = '';
+      if (src.startsWith('fbimg://')) {
+        const imgId = src.slice(8);
+        const cached = imageDataCache.get(imgId);
+        if (cached) {
+          imgTag = `<img class="note-img" src="${cached}" alt="${safeAlt}" />`;
+        } else {
+          imgTag = `<img class="note-img" data-pending-fbimg="${escHtml(imgId)}" alt="${safeAlt}" style="display:none;" /><div class="note-img-loading">Loading image&hellip;</div>`;
+        }
+      } else {
+        imgTag = `<img class="note-img" src="${safeSrc}" alt="${safeAlt}" loading="lazy" />`;
+      }
+      return `<figure class="note-img-wrap size-${size}" contenteditable="false" data-img-src="${safeSrc}" data-img-alt="${safeAlt}" data-img-size="${size}">${imgTag}<div class="note-img-bar" contenteditable="false"><button type="button" class="note-img-btn ${size === 'sm' ? 'active' : ''}" data-img-resize="sm" title="Small">S</button><button type="button" class="note-img-btn ${size === 'md' ? 'active' : ''}" data-img-resize="md" title="Medium">M</button><button type="button" class="note-img-btn ${size === 'lg' ? 'active' : ''}" data-img-resize="lg" title="Full width">Full</button><button type="button" class="note-img-btn danger" data-img-del title="Remove image">&times;</button></div></figure>`;
+    }
+
+    function compressImageBlob(fileOrBlob) {
+      return new Promise((resolve, reject) => {
+        const readAsDataUrl = blob => new Promise((res, rej) => {
+          const fr = new FileReader();
+          fr.onload = () => res(fr.result);
+          fr.onerror = () => rej(new Error('Could not read image'));
+          fr.readAsDataURL(blob);
+        });
+
+        const objUrl = URL.createObjectURL(fileOrBlob);
+        const img = new Image();
+        img.onload = async () => {
+          URL.revokeObjectURL(objUrl);
+          const origW = img.naturalWidth || img.width || 1;
+          const origH = img.naturalHeight || img.height || 1;
+
+          // Preserve small PNGs (e.g., transparent tokens/icons) losslessly
+          if (fileOrBlob.type === 'image/png' && fileOrBlob.size <= 240000 && Math.max(origW, origH) <= 1600) {
+            try {
+              const rawUrl = await readAsDataUrl(fileOrBlob);
+              if (rawUrl.length <= 720000) {
+                resolve({ dataUrl: rawUrl, width: origW, height: origH });
+                return;
+              }
+            } catch {}
+          }
+
+          const renderScaled = (maxDim, mime, quality) => {
+            const ratio = Math.min(1, maxDim / Math.max(origW, origH));
+            const w = Math.max(1, Math.round(origW * ratio));
+            const h = Math.max(1, Math.round(origH * ratio));
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            if (mime === 'image/jpeg') {
+              ctx.fillStyle = '#181519';
+              ctx.fillRect(0, 0, w, h);
+            }
+            ctx.drawImage(img, 0, 0, w, h);
+            return { dataUrl: canvas.toDataURL(mime, quality), width: w, height: h };
+          };
+
+          // Detect WebP encoding support (smaller + preserves transparency)
+          let mime = 'image/webp';
+          try {
+            const probe = document.createElement('canvas');
+            probe.width = 2; probe.height = 2;
+            if (!probe.toDataURL('image/webp', 0.8).startsWith('data:image/webp')) mime = 'image/jpeg';
+          } catch { mime = 'image/jpeg'; }
+
+          const attempts = [
+            [1600, 0.84],
+            [1600, 0.72],
+            [1400, 0.64],
+            [1200, 0.60],
+            [1000, 0.54],
+            [800, 0.48]
+          ];
+          let out = null;
+          for (const [maxDim, q] of attempts) {
+            out = renderScaled(maxDim, mime, q);
+            if (out.dataUrl.length <= 720000) break;
+          }
+          resolve(out);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(objUrl);
+          reject(new Error('Unsupported or unreadable image'));
+        };
+        img.src = objUrl;
+      });
+    }
+
     // Markdown Renderer (Unified Live WYSIWYG)
     function renderMarkdown(md, contextNote) {
       if (!md || !md.trim()) return '';
@@ -3377,6 +3649,13 @@
 
         if (/^(\*{3,}|-{3,}|_{3,})\s*$/.test(line.trim())) { closeList(); closeQuote(); html.push('<hr/>'); continue; }
 
+        const imgm = line.trim().match(/^!\[([^\]]*)\]\(((?:fbimg:\/\/|https?:\/\/|data:image\/|\.?\/)[^)\s]+)\)$/);
+        if (imgm) {
+          closeList(); closeQuote(); closeTable();
+          html.push(buildImageFigureHtml(imgm[1], imgm[2]));
+          continue;
+        }
+
         const hm = line.match(/^(#{1,6})\s+(.*)$/);
         if (hm) {
           closeList(); closeQuote();
@@ -3430,6 +3709,11 @@
         const shortName = target.split(/[-/]/).slice(-2).join('-');
         return `<span class="foundry-asset-badge" contenteditable="false" data-foundry-raw="${target}" title="${target}">&#128444; Foundry asset: ${shortName}</span>`;
       });
+      s = s.replace(/!\[([^\]]*)\]\(((?:fbimg:\/\/|https?:\/\/|data:image\/|\.?\/)[^)\s]+)\)/g, (_, altEsc, srcEsc) => {
+        const unesc = v => v.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+        codes.push(buildImageFigureHtml(unesc(altEsc), unesc(srcEsc)));
+        return `\uE000C${codes.length - 1}\uE001`;
+      });
       s = s.replace(/\[\[([^\]]+)\]\]/g, (_, inner) => {
         const parts = inner.split('|');
         const target = parts[0].trim();
@@ -3470,6 +3754,14 @@
     function htmlToMarkdown(rootEl) {
       if (!rootEl) return '';
 
+      function serializeImageFigure(figEl) {
+        const src = figEl.dataset.imgSrc || figEl.querySelector('img')?.getAttribute('src') || '';
+        if (!src) return '';
+        const alt = (figEl.dataset.imgAlt || 'image').replace(/[\[\]|]/g, '').trim() || 'image';
+        const size = figEl.dataset.imgSize || 'md';
+        return `![${alt}${size && size !== 'md' ? '|' + size : ''}](${src})`;
+      }
+
       function serializeInline(node) {
         if (!node) return '';
         if (node.nodeType === Node.TEXT_NODE) {
@@ -3480,6 +3772,14 @@
 
         if (tag === 'br') return '\n';
         if (tag === 'input') return '';
+        if (node.classList.contains('note-img-bar') || node.classList.contains('note-img-loading')) return '';
+        if (node.classList.contains('note-img-wrap')) return serializeImageFigure(node);
+        if (tag === 'img') {
+          const src = node.getAttribute('src') || '';
+          if (!src) return '';
+          const alt = (node.getAttribute('alt') || 'image').replace(/[\[\]|]/g, '').trim() || 'image';
+          return `![${alt}](${src})`;
+        }
         if (node.classList.contains('foundry-asset-badge') && node.dataset.foundryRaw) {
           return `![[${node.dataset.foundryRaw}]]`;
         }
@@ -3593,9 +3893,14 @@
           if (node.nodeType !== Node.ELEMENT_NODE) continue;
           const tag = node.tagName.toLowerCase();
 
-          if (['p', 'div', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'blockquote', 'pre', 'hr', 'table'].includes(tag)) {
+          if (['p', 'div', 'figure', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'blockquote', 'pre', 'hr', 'table'].includes(tag)) {
             flushInline();
             if (tag === 'hr') { blocks.push('---'); continue; }
+            if (tag === 'figure') {
+              const figMd = serializeImageFigure(node);
+              if (figMd) blocks.push(figMd);
+              continue;
+            }
             if (tag === 'pre') {
               const codeText = (node.textContent || '').replace(/\u00A0/g, ' ').replace(/\n$/, '');
               blocks.push('```\n' + codeText + '\n```');
@@ -3631,7 +3936,7 @@
             }
             // p or generic div
             const hasBlockChild = [...node.children].some(c =>
-              ['P', 'DIV', 'UL', 'OL', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'BLOCKQUOTE', 'PRE', 'TABLE', 'HR'].includes(c.tagName)
+              ['P', 'DIV', 'FIGURE', 'UL', 'OL', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'BLOCKQUOTE', 'PRE', 'TABLE', 'HR'].includes(c.tagName)
             );
             if (hasBlockChild) {
               const sub = serializeBlocks(node);
@@ -4976,6 +5281,154 @@
       };
     }
 
+    function openImageLightbox(src, alt) {
+      if (!src) return;
+      $('lightbox-img').src = src;
+      $('lightbox-img').alt = alt || '';
+      $('modal-lightbox').classList.add('open');
+    }
+
+    function hydrateNoteImages(rootEl = $('md-view'), readOnly = false) {
+      if (!rootEl) return;
+      rootEl.querySelectorAll('img[data-pending-fbimg]').forEach(img => {
+        const imgId = img.dataset.pendingFbimg;
+        if (!imgId) return;
+        loadImageFromCloud(imgId).then(dataUrl => {
+          if (!img.isConnected) return;
+          const wrap = img.closest('.note-img-wrap');
+          const loader = wrap ? wrap.querySelector('.note-img-loading') : null;
+          if (dataUrl) {
+            img.src = dataUrl;
+            img.style.display = '';
+            img.removeAttribute('data-pending-fbimg');
+            if (loader) loader.remove();
+          } else if (loader) {
+            loader.textContent = 'Image unavailable';
+          }
+        }).catch(() => {
+          const wrap = img.closest('.note-img-wrap');
+          const loader = wrap ? wrap.querySelector('.note-img-loading') : null;
+          if (loader) loader.textContent = 'Could not load image';
+        });
+      });
+
+      rootEl.querySelectorAll('.note-img').forEach(img => {
+        img.onclick = e => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (img.src) openImageLightbox(img.src, img.alt);
+        };
+      });
+
+      if (readOnly) {
+        rootEl.querySelectorAll('.note-img-bar').forEach(bar => { bar.style.display = 'none'; });
+        return;
+      }
+
+      rootEl.querySelectorAll('.note-img-wrap').forEach(fig => {
+        fig.querySelectorAll('[data-img-resize]').forEach(btn => {
+          btn.onmousedown = e => e.preventDefault();
+          btn.onclick = e => {
+            e.preventDefault();
+            e.stopPropagation();
+            const sz = btn.dataset.imgResize || 'md';
+            fig.classList.remove('size-sm', 'size-md', 'size-lg');
+            fig.classList.add(`size-${sz}`);
+            fig.dataset.imgSize = sz;
+            fig.querySelectorAll('[data-img-resize]').forEach(b => b.classList.toggle('active', b === btn));
+            onRichEditorInput(true);
+          };
+        });
+        const delBtn = fig.querySelector('[data-img-del]');
+        if (delBtn) {
+          delBtn.onmousedown = e => e.preventDefault();
+          delBtn.onclick = e => {
+            e.preventDefault();
+            e.stopPropagation();
+            fig.remove();
+            onRichEditorInput(true);
+            showToast('Image removed');
+          };
+        }
+      });
+    }
+
+    async function insertImageFiles(fileList) {
+      const files = Array.from(fileList || []).filter(f => f && f.type && f.type.startsWith('image/'));
+      if (!files.length) return;
+      const note = getNote(state.activeId);
+      if (!note || state.view !== 'note') {
+        showToast('Open a note first to add images');
+        return;
+      }
+
+      const ed = $('md-view');
+      restoreRteSelection();
+
+      // Determine top-level insertion anchor inside #md-view so <figure> never nests inside inline spans
+      let anchorBlock = null;
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount && ed.contains(sel.anchorNode)) {
+        let cur = sel.anchorNode.nodeType === Node.TEXT_NODE ? sel.anchorNode.parentElement : sel.anchorNode;
+        while (cur && cur.parentElement && cur.parentElement !== ed) cur = cur.parentElement;
+        if (cur && cur !== ed) anchorBlock = cur;
+      }
+
+      showToast(files.length > 1 ? `Uploading ${files.length} images...` : 'Adding image...');
+
+      let added = 0;
+      let lastInserted = anchorBlock;
+      const replaceAnchor = anchorBlock && anchorBlock.tagName === 'P' && !anchorBlock.textContent.trim() && !anchorBlock.querySelector('img, figure');
+
+      for (const file of files) {
+        try {
+          const compressed = await compressImageBlob(file);
+          const src = await storeImageInCloud(compressed.dataUrl, compressed.width, compressed.height);
+          const rawName = (file.name || '').replace(/\.[^.]+$/, '').replace(/[\[\]|]/g, '').trim();
+          const altName = (rawName && rawName.toLowerCase() !== 'image') ? rawName : 'image';
+
+          const tpl = document.createElement('div');
+          tpl.innerHTML = buildImageFigureHtml(altName, src);
+          const fig = tpl.firstElementChild;
+          if (!fig) continue;
+
+          if (added === 0 && replaceAnchor && anchorBlock.isConnected) {
+            anchorBlock.replaceWith(fig);
+          } else if (lastInserted && lastInserted.isConnected && lastInserted.parentElement === ed) {
+            lastInserted.insertAdjacentElement('afterend', fig);
+          } else {
+            ed.appendChild(fig);
+          }
+          lastInserted = fig;
+          added++;
+        } catch (err) {
+          console.error('Image insert failed:', err);
+          showToast('Could not add image: ' + (err && err.message ? err.message : 'Try a smaller image'));
+        }
+      }
+
+      if (added > 0 && lastInserted && lastInserted.isConnected) {
+        let nextP = lastInserted.nextElementSibling;
+        if (!nextP || nextP.tagName !== 'P') {
+          nextP = document.createElement('p');
+          nextP.innerHTML = '<br/>';
+          lastInserted.insertAdjacentElement('afterend', nextP);
+        }
+        try {
+          const r = document.createRange();
+          r.selectNodeContents(nextP);
+          r.collapse(true);
+          const s = window.getSelection();
+          s.removeAllRanges();
+          s.addRange(r);
+          saveRteSelection();
+        } catch {}
+        hydrateNoteImages(ed, false);
+        onRichEditorInput(true);
+        showToast(added > 1 ? `Added ${added} images` : 'Image added');
+      }
+    }
+
     function bindRichViewInteractions(note) {
       const view = $('md-view');
       view.querySelectorAll('.wikilink').forEach(a => {
@@ -5000,6 +5453,7 @@
           onRichEditorInput(true);
         };
       });
+      hydrateNoteImages(view, false);
     }
 
     function renderPreviewContent(note) {
@@ -5031,6 +5485,7 @@
       const textNodes = [];
       let node;
       while ((node = walker.nextNode())) {
+        if (node.parentElement && node.parentElement.closest('.note-img-wrap')) continue;
         if (node.nodeValue && node.nodeValue.trim()) textNodes.push(node);
       }
       const created = [];
@@ -6053,11 +6508,84 @@
         saveRteSelection();
         updateFormatBarState();
       };
+      const extractClipboardImages = cd => {
+        const out = [];
+        if (!cd) return out;
+        if (cd.items && cd.items.length) {
+          for (const item of cd.items) {
+            if (item.kind === 'file' && item.type && item.type.startsWith('image/')) {
+              const f = item.getAsFile();
+              if (f) out.push(f);
+            }
+          }
+        }
+        if (!out.length && cd.files && cd.files.length) {
+          for (const f of cd.files) {
+            if (f && f.type && f.type.startsWith('image/')) out.push(f);
+          }
+        }
+        return out;
+      };
+
       richEd.onpaste = e => {
+        const cd = e.clipboardData || window.clipboardData;
+        const imgFiles = extractClipboardImages(cd);
+        if (imgFiles.length) {
+          e.preventDefault();
+          saveRteSelection();
+          insertImageFiles(imgFiles);
+          return;
+        }
         e.preventDefault();
-        const text = (e.clipboardData || window.clipboardData).getData('text/plain');
+        const text = cd ? cd.getData('text/plain') : '';
         document.execCommand('insertText', false, text);
       };
+
+      // Allow Ctrl+V image paste even if the user hasn't focused inside #md-view yet
+      document.addEventListener('paste', e => {
+        if (e.defaultPrevented || state.view !== 'note' || !state.activeId) return;
+        const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea') return;
+        if (document.querySelector('.modal-backdrop.open')) return;
+        const imgFiles = extractClipboardImages(e.clipboardData);
+        if (imgFiles.length) {
+          e.preventDefault();
+          insertImageFiles(imgFiles);
+        }
+      });
+
+      // Drag-and-drop image files directly into the note
+      const previewPane = $('preview-pane');
+      let imgDragDepth = 0;
+      const isFileDrag = e => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
+      previewPane.addEventListener('dragenter', e => {
+        if (!isFileDrag(e) || state.view !== 'note') return;
+        e.preventDefault();
+        imgDragDepth++;
+        richEd.classList.add('img-drop-active');
+      });
+      previewPane.addEventListener('dragover', e => {
+        if (!isFileDrag(e) || state.view !== 'note') return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'copy';
+        richEd.classList.add('img-drop-active');
+      });
+      previewPane.addEventListener('dragleave', e => {
+        if (!isFileDrag(e)) return;
+        imgDragDepth = Math.max(0, imgDragDepth - 1);
+        if (imgDragDepth === 0) richEd.classList.remove('img-drop-active');
+      });
+      previewPane.addEventListener('drop', e => {
+        if (!isFileDrag(e) || state.view !== 'note') return;
+        imgDragDepth = 0;
+        richEd.classList.remove('img-drop-active');
+        const files = Array.from(e.dataTransfer.files || []).filter(f => f.type && f.type.startsWith('image/'));
+        if (files.length) {
+          e.preventDefault();
+          insertImageFiles(files);
+        }
+      });
+
       richEd.onkeydown = e => {
         if (wikiSuggestState.open) {
           if (e.key === 'ArrowDown') { e.preventDefault(); wikiSuggestState.idx = (wikiSuggestState.idx + 1) % wikiSuggestState.items.length; renderWikiSuggest(); return; }
@@ -6117,6 +6645,16 @@
       });
       $('rte-btn-format').onclick = e => { e.stopPropagation(); openRtePopover('format', e.currentTarget); };
       $('rte-btn-table').onclick = e => { e.stopPropagation(); openRtePopover('table', e.currentTarget); };
+      $('rte-btn-image').onclick = e => {
+        e.stopPropagation();
+        saveRteSelection();
+        $('input-insert-image').click();
+      };
+      $('input-insert-image').onchange = e => {
+        const files = e.target.files;
+        if (files && files.length) insertImageFiles(files);
+        e.target.value = '';
+      };
       $('rte-btn-color').onclick = e => { e.stopPropagation(); openRtePopover('color', e.currentTarget); };
       $('rte-btn-highlight').onclick = e => { e.stopPropagation(); openRtePopover('highlight', e.currentTarget); };
 
@@ -6136,6 +6674,10 @@
       $('btn-close-new-note').onclick = closeAllModals;
       $('btn-cancel-new-note').onclick = closeAllModals;
       $('btn-close-io').onclick = closeAllModals;
+      $('btn-close-lightbox').onclick = closeAllModals;
+      $('lightbox-img').onclick = e => e.stopPropagation();
+      const lbBox = $('modal-lightbox').querySelector('.lightbox-box');
+      if (lbBox) lbBox.onclick = e => { if (e.target === lbBox) closeAllModals(); };
 
       $('switcher-input').oninput = renderSwitcher;
       $('switcher-input').onkeydown = e => {
@@ -6428,6 +6970,7 @@
       } else {
         detachCloudListeners();
         currentUser = null;
+        imageDataCache.clear();
         $('loading-veil').classList.add('hidden');
         $('auth-veil').classList.remove('hidden');
       }
